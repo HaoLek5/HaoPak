@@ -1,0 +1,605 @@
+Table users {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  full_name text [not null]
+  email text
+  phone text
+  login_name text
+  password_hash text
+  google_subject text
+  status text [not null]
+  Note: 'Tài khoản đăng nhập'
+}
+
+Table workspaces {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  owner_id uuid [not null, ref: > users.id]
+  display_name text [not null]
+  contact_phone text
+  signature_id uuid [ref: > files.id]
+  Note: 'Không gian quản lý của chủ trọ'
+}
+
+Table sessions {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  user_id uuid [not null, ref: > users.id]
+  device text [not null]
+  last_seen_at timestamptz [not null]
+  expires_at timestamptz [not null]
+  revoked_at timestamptz
+  Note: 'Phiên đăng nhập'
+}
+
+Table audit_logs {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  actor_id uuid [ref: > users.id]
+  action text [not null]
+  entity_type text [not null]
+  entity_id uuid [not null]
+  occurred_at timestamptz [not null]
+  Note: 'Nhật ký thay đổi'
+}
+
+Table files {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  storage_key text [not null]
+  mime_type text [not null]
+  byte_size integer [not null]
+  uploaded_by_id uuid [ref: > users.id]
+  uploaded_at timestamptz [not null]
+  Note: 'Tệp riêng tư, ảnh, PDF'
+}
+
+Table properties {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  name text [not null]
+  rental_mode text [not null]
+  province text
+  district text
+  address text
+  internal_note text
+  due_day integer
+  prorate_fees boolean [not null]
+  archived_at timestamptz
+  Note: 'Nhà cho thuê'
+}
+
+Table master_leases {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  property_id uuid [not null, ref: > properties.id]
+  start_date date [not null]
+  end_date date
+  monthly_rent numeric(18,0) [not null]
+  Note: 'Chi phí thuê lại trả chủ gốc'
+}
+
+Table floors {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  property_id uuid [not null, ref: > properties.id]
+  label text [not null]
+  sort_order integer [not null]
+  Note: 'Tầng trên sơ đồ'
+}
+
+Table room_types {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  property_id uuid [not null, ref: > properties.id]
+  name text [not null]
+  description text
+  Note: 'Phân loại phòng'
+}
+
+Table rooms {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  property_id uuid [not null, ref: > properties.id]
+  floor_id uuid [ref: > floors.id]
+  room_type_id uuid [ref: > room_types.id]
+  code text [not null]
+  area numeric(18,4)
+  archived_at timestamptz
+  Note: 'Phòng hoặc đơn vị nguyên căn'
+}
+
+Table services {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  code text [not null]
+  name text [not null]
+  unit text [not null]
+  category text [not null]
+  Note: 'Danh mục tiền phòng và phí'
+}
+
+Table rates {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  property_id uuid [not null, ref: > properties.id]
+  room_type_id uuid [ref: > room_types.id]
+  room_id uuid [ref: > rooms.id]
+  tenancy_id uuid [ref: > tenancies.id]
+  service_id uuid [not null, ref: > services.id]
+  calculation_mode text [not null]
+  unit_price numeric(18,0) [not null]
+  allowance numeric(18,4)
+  valid_from date [not null]
+  valid_to date
+  Note: 'Đơn giá chung, theo loại, phòng hoặc lượt thuê'
+}
+
+Table room_charges {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  room_id uuid [not null, ref: > rooms.id]
+  service_id uuid [not null, ref: > services.id]
+  label text [not null]
+  frequency text [not null]
+  quantity numeric(18,4) [not null]
+  unit_price numeric(18,0) [not null]
+  start_date date [not null]
+  end_date date
+  Note: 'Khoản bổ sung định kỳ hoặc một lần'
+}
+
+Table imports {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  actor_id uuid [not null, ref: > users.id]
+  file_id uuid [not null, ref: > files.id]
+  status text [not null]
+  row_count integer [not null]
+  errors jsonb
+  committed_at timestamptz
+  Note: 'Phiên nhập Excel'
+}
+
+Table tenants {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  full_name text [not null]
+  phone text
+  birth_date date
+  identity_encrypted text
+  issued_date date
+  issued_place text
+  permanent_address text
+  id_front_id uuid [ref: > files.id]
+  id_back_id uuid [ref: > files.id]
+  archived_at timestamptz
+  Note: 'Hồ sơ người đứng tên'
+}
+
+Table tenancies {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  tenant_id uuid [not null, ref: > tenants.id]
+  start_date date [not null]
+  end_date date
+  contract_until date
+  status text [not null]
+  note text
+  Note: 'Quan hệ thuê xuyên suốt các lần chuyển phòng'
+}
+
+Table stays {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  tenancy_id uuid [not null, ref: > tenancies.id]
+  room_id uuid [not null, ref: > rooms.id]
+  start_date date [not null]
+  end_date date
+  occupants integer [not null]
+  motorbikes integer [not null]
+  electric_bikes integer [not null]
+  move_billing_mode text
+  Note: 'Khoảng ở tại một phòng'
+}
+
+Table reservations {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  room_id uuid [not null, ref: > rooms.id]
+  prospect_name text [not null]
+  phone text [not null]
+  expected_date date
+  amount numeric(18,0) [not null]
+  received_at timestamptz [not null]
+  status text [not null]
+  tenancy_id uuid [ref: > tenancies.id]
+  closed_at timestamptz
+  Note: 'Cọc giữ chỗ trước khi vào ở'
+}
+
+Table deposit_entries {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  tenancy_id uuid [ref: > tenancies.id]
+  reservation_id uuid [ref: > reservations.id]
+  kind text [not null]
+  amount numeric(18,0) [not null]
+  occurred_at timestamptz [not null]
+  reason text
+  invoice_id uuid [ref: > invoices.id]
+  Note: 'Biến động cọc thuê và cọc giữ chỗ'
+}
+
+Table templates {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  kind text [not null]
+  name text [not null]
+  version integer [not null]
+  body text [not null]
+  fields jsonb
+  active boolean [not null]
+  Note: 'Phiên bản mẫu hợp đồng, hóa đơn và tin'
+}
+
+Table documents {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  stay_id uuid [not null, ref: > stays.id]
+  parent_id uuid [ref: > documents.id]
+  template_id uuid [ref: > templates.id]
+  kind text [not null]
+  version integer [not null]
+  status text [not null]
+  snapshot jsonb [not null]
+  start_date date
+  end_date date
+  agreed_rent numeric(18,0)
+  deposit numeric(18,0)
+  file_id uuid [ref: > files.id]
+  finalized_at timestamptz
+  signed_at timestamptz
+  Note: 'Hợp đồng, phụ lục, thanh lý, bàn giao'
+}
+
+Table signatures {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  document_id uuid [not null, ref: > documents.id]
+  party text [not null]
+  method text [not null]
+  signed_at timestamptz [not null]
+  device text
+  signature_id uuid [ref: > files.id]
+  verification_code text
+  Note: 'Xác nhận ký của từng bên'
+}
+
+Table share_links {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  document_id uuid [ref: > documents.id]
+  invoice_id uuid [ref: > invoices.id]
+  token_hash text [not null]
+  purpose text [not null]
+  expires_at timestamptz
+  failed_attempts integer [not null]
+  revoked_at timestamptz
+  Note: 'Liên kết ký hoặc xem hóa đơn'
+}
+
+Table handover_items {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  document_id uuid [not null, ref: > documents.id]
+  item_name text [not null]
+  quantity numeric(18,4) [not null]
+  condition_note text [not null]
+  photo_id uuid [ref: > files.id]
+  Note: 'Đồ dùng, tình trạng và ảnh bàn giao'
+}
+
+Table meters {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  room_id uuid [not null, ref: > rooms.id]
+  service_id uuid [not null, ref: > services.id]
+  serial_no text
+  installed_at timestamptz [not null]
+  removed_at timestamptz
+  initial_value numeric(18,4) [not null]
+  Note: 'Công tơ theo phòng và thời gian dùng'
+}
+
+Table readings {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  meter_id uuid [not null, ref: > meters.id]
+  stay_id uuid [ref: > stays.id]
+  period date [not null]
+  reading_value numeric(18,4) [not null]
+  read_at timestamptz [not null]
+  source text [not null]
+  photo_id uuid [ref: > files.id]
+  status text [not null]
+  approved_by_id uuid [ref: > users.id]
+  Note: 'Chỉ số đầu, cuối, thay đồng hồ hoặc khách gửi'
+}
+
+Table invoices {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  stay_id uuid [not null, ref: > stays.id]
+  period date [not null]
+  kind text [not null]
+  transfer_code text [not null]
+  issued_at timestamptz [not null]
+  due_date date [not null]
+  status text [not null]
+  total numeric(18,0) [not null]
+  template_id uuid [ref: > templates.id]
+  cancelled_at timestamptz
+  Note: 'Chứng từ phải thu'
+}
+
+Table invoice_lines {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  invoice_id uuid [not null, ref: > invoices.id]
+  service_id uuid [ref: > services.id]
+  label text [not null]
+  quantity numeric(18,4) [not null]
+  unit text [not null]
+  unit_price numeric(18,0) [not null]
+  amount numeric(18,0) [not null]
+  from_reading_id uuid [ref: > readings.id]
+  to_reading_id uuid [ref: > readings.id]
+  allowance numeric(18,4)
+  days_used integer
+  days_basis integer
+  calculation jsonb
+  Note: 'Chi tiết tính tiền tại thời điểm lập'
+}
+
+Table invoice_revisions {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  invoice_id uuid [not null, ref: > invoices.id]
+  version integer [not null]
+  snapshot jsonb [not null]
+  actor_id uuid [not null, ref: > users.id]
+  changed_at timestamptz [not null]
+  reason text
+  Note: 'Lịch sử sửa chứng từ'
+}
+
+Table bank_accounts {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  bank_code text [not null]
+  account_encrypted text [not null]
+  beneficiary_name text [not null]
+  active boolean [not null]
+  Note: 'Tài khoản nhận QR'
+}
+
+Table integrations {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  provider text [not null]
+  external_id text
+  secret_ref text
+  status text [not null]
+  connected_at timestamptz
+  Note: 'Liên kết SePay, Zalo cá nhân hoặc OA'
+}
+
+Table bank_events {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  integration_id uuid [not null, ref: > integrations.id]
+  bank_account_id uuid [not null, ref: > bank_accounts.id]
+  external_id text [not null]
+  amount numeric(18,0) [not null]
+  received_at timestamptz [not null]
+  transfer_text text [not null]
+  matched_invoice_id uuid [ref: > invoices.id]
+  status text [not null]
+  Note: 'Giao dịch do ngân hàng báo về'
+}
+
+Table payments {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  tenancy_id uuid [ref: > tenancies.id]
+  bank_event_id uuid [ref: > bank_events.id]
+  method text [not null]
+  amount numeric(18,0) [not null]
+  paid_at timestamptz [not null]
+  recorded_by_id uuid [ref: > users.id]
+  voided_at timestamptz
+  Note: 'Một lần nhận tiền thuê'
+}
+
+Table allocations {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  payment_id uuid [not null, ref: > payments.id]
+  invoice_id uuid [not null, ref: > invoices.id]
+  amount numeric(18,0) [not null]
+  applied_at timestamptz [not null]
+  reversed_at timestamptz
+  Note: 'Phần tiền phân cho từng hóa đơn'
+}
+
+Table cash_entries {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  property_id uuid [ref: > properties.id]
+  room_id uuid [ref: > rooms.id]
+  direction text [not null]
+  category text [not null]
+  amount numeric(18,0) [not null]
+  occurred_at timestamptz [not null]
+  payment_id uuid [ref: > payments.id]
+  deposit_entry_id uuid [ref: > deposit_entries.id]
+  incident_id uuid [ref: > incidents.id]
+  note text
+  voided_at timestamptz
+  Note: 'Sổ thu chi thực tế'
+}
+
+Table reminder_rules {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  integration_id uuid [not null, ref: > integrations.id]
+  template_id uuid [ref: > templates.id]
+  trigger_type text [not null]
+  month_day integer
+  overdue_days integer
+  send_time time [not null]
+  enabled boolean [not null]
+  Note: 'Lịch và ngưỡng nhắc nợ'
+}
+
+Table messages {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  integration_id uuid [not null, ref: > integrations.id]
+  tenant_id uuid [ref: > tenants.id]
+  invoice_id uuid [ref: > invoices.id]
+  rule_id uuid [ref: > reminder_rules.id]
+  template_id uuid [ref: > templates.id]
+  direction text [not null]
+  recipient text [not null]
+  body text [not null]
+  status text [not null]
+  sent_at timestamptz
+  provider_ref text
+  error text
+  Note: 'Tin Zalo và kết quả gửi'
+}
+
+Table notifications {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  user_id uuid [not null, ref: > users.id]
+  kind text [not null]
+  entity_type text [not null]
+  entity_id uuid [not null]
+  channel text [not null]
+  sent_at timestamptz
+  read_at timestamptz
+  Note: 'Chuông và email'
+}
+
+Table incidents {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  room_id uuid [not null, ref: > rooms.id]
+  stay_id uuid [ref: > stays.id]
+  source text [not null]
+  description text [not null]
+  reporter_name text
+  status text [not null]
+  reported_at timestamptz [not null]
+  resolved_at timestamptz
+  Note: 'Khách báo lỗi hoặc chủ ghi tay'
+}
+
+Table incident_files {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  incident_id uuid [not null, ref: > incidents.id]
+  file_id uuid [not null, ref: > files.id]
+  Note: 'Ảnh sự cố'
+}
+
+Table rental_pages {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  workspace_id uuid [not null, ref: > workspaces.id]
+  slug text [not null]
+  name text [not null]
+  contact_phone text [not null]
+  zalo_phone text
+  Note: 'Trang cho thuê dùng chung'
+}
+
+Table listings {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  page_id uuid [not null, ref: > rental_pages.id]
+  room_id uuid [not null, ref: > rooms.id]
+  title text [not null]
+  description text [not null]
+  price numeric(18,0) [not null]
+  available_date date
+  amenities jsonb
+  map_url text
+  published_at timestamptz
+  closed_at timestamptz
+  view_count integer [not null]
+  Note: 'Tin cho thuê từng phòng'
+}
+
+Table listing_images {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  listing_id uuid [not null, ref: > listings.id]
+  file_id uuid [not null, ref: > files.id]
+  position integer [not null]
+  Note: 'Ảnh tin theo thứ tự'
+}
+
+Table appointments {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  listing_id uuid [not null, ref: > listings.id]
+  visitor_name text [not null]
+  phone text [not null]
+  visit_date date [not null]
+  time_slot text [not null]
+  status text [not null]
+  note text
+  Note: 'Lịch khách xem phòng'
+}
+
+Table feedback {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  user_id uuid [ref: > users.id]
+  category text [not null]
+  content text [not null]
+  callback_phone text
+  status text [not null]
+  submitted_at timestamptz [not null]
+  Note: 'Góp ý và hỗ trợ'
+}
+
+Table articles {
+  id uuid [pk]
+  created_at timestamptz [not null]
+  slug text [not null]
+  category text [not null]
+  title text [not null]
+  body text [not null]
+  author_id uuid [ref: > users.id]
+  published_at timestamptz
+  status text [not null]
+  Note: 'Bài blog, hướng dẫn và chính sách'
+}
+
