@@ -440,3 +440,46 @@ progress {
     padding-top: 18px;
   }
 }
+.auth {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(140deg, #0c3034, #186553);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 16px;
+}
+.auth form {
+  margin: auto;
+  padding: 30px;
+}
+.auth form b {
+  color: #087960;
+  font-size: 23px;
+  margin-bottom: 26px;
+}
+.auth input[type="checkbox"] {
+  width: auto;
+  accent-color: #087960;
+}
+.auth form button:last-child {
+  margin: 10px auto 0;
+  font-size: 14px;
+  color: #08624e;
+}
+.owner {
+  justify-content: flex-end;
+  margin-bottom: 16px;
+}
+.owner small {
+  overflow-wrap: anywhere;
+}
+.owner button {
+  white-space: nowrap;
+  padding: 7px;
+  color: #076558;
+}
+.top small:before {
+  content: none;
+}

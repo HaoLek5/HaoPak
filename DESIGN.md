@@ -1,6 +1,14 @@
 # HaoPak · Nghiệp vụ và dữ liệu
 
-## Phạm vi chặng 03
+## Nền tảng chặng 04
+
+Next.js chuyển tiếp /api đến NestJS. POST /register tạo user và workspace trong một lần ghi, tùy chọn seed 12 phòng. POST /login kiểm tra mật khẩu scrypt với salt riêng. Cookie HttpOnly SameSite=Strict chứa mã phiên ngẫu nhiên. Database giữ bản băm mã phiên và hạn 24 giờ. POST /logout thu hồi phiên hiện tại. Mọi thao tác ghi yêu cầu JSON và đúng Origin local.
+
+GET /rooms lấy workspace từ phiên. POST /rooms nhận create, occupy hoặc collect. Máy chủ tự xác định workspace. Mã phòng chuẩn hóa theo workspace. Cập nhật kiểm tra id, workspace và version trong cùng câu lệnh ghi để chặn thu trùng từ bản cũ. Nếu gặp 409 do dữ liệu đã thay đổi, tải lại trang rồi đối chiếu trước khi thu tiếp.
+
+Bốn bảng đang chạy là users, workspaces, sessions, demo_rooms. Xem prisma/schema.prisma và migration 0001_foundation. demo_rooms giữ dữ liệu một kỳ để dùng lại giao diện chặng 03. Khi sang chặng 05–08 cần tách phòng, đợt thuê, hóa đơn và phiếu thu, bảo toàn dữ liệu đang có. Chưa có sổ giao dịch chi tiết.
+
+## Quy tắc giao diện
 
 Chủ trọ là người vận hành. Chưa có nhân viên, hoa hồng hoặc gói cước trong phạm vi sản phẩm. Bốn màn hình đọc cùng danh sách Room gồm code, floor, name, rent, paid. Đây là mô hình tạm của bản mẫu. Giá và số đã thu tính bằng đồng nguyên.
 
@@ -13,7 +21,7 @@ Chủ trọ là người vận hành. Chưa có nhân viên, hoa hồng hoặc g
 
 ## Thiết kế đích
 
-Next.js gọi API NestJS. Dự kiến dùng một backend phân module và PostgreSQL qua Prisma. Mỗi module chịu trách nhiệm quy tắc của mình. Việc chốt hóa đơn, ghi thu và phân bổ phải nhất quán trong giao dịch database. Tác vụ gửi tin và xuất PDF chạy sau khi giao dịch thành công. Chưa cần Redis hay worker ở bản thử.
+Next.js gọi API NestJS. Hiện dùng một API và PostgreSQL qua Prisma. Tách module khi bổ sung nghiệp vụ. Mỗi module chịu trách nhiệm quy tắc của mình. Việc chốt hóa đơn, ghi thu và phân bổ phải nhất quán trong giao dịch database. Tác vụ gửi tin và xuất PDF chạy sau khi giao dịch thành công. Chưa cần Redis hay worker ở bản thử.
 
 [schema.dbml](schema.dbml) là đề xuất 46 bảng cho toàn lộ trình, chưa phải migration. Mở bằng trình đọc DBML hoặc tra tên bảng trong tệp. Mỗi bảng có id UUID, created_at và ghi chú. Cột ref chỉ bảng đích. Các quy tắc bên dưới cần được triển khai và kiểm thử ở chặng tương ứng.
 
@@ -37,7 +45,7 @@ Next.js gọi API NestJS. Dự kiến dùng một backend phân module và Postg
 
 | Chặng | Kết quả cần kiểm tra |
 |---|---|
-| 04 · Nền tảng | NestJS, PostgreSQL, Prisma, migration, seed giả lập và đăng nhập local. Hai chủ không xem được dữ liệu của nhau. |
+| 04 · Chờ duyệt | NestJS, PostgreSQL, Prisma, migration, seed giả lập và đăng nhập local. Hai chủ không xem được dữ liệu của nhau. |
 | 05 · Nhà và dịch vụ | Tạo nhiều nhà, tầng, phòng và biểu giá. Cùng mã phòng dùng được ở hai nhà khác nhau. |
 | 06 · Khách và hợp đồng | Nhận, chuyển, trả phòng, quản lý cọc. Không mất lịch sử khi đổi phòng. |
 | 07 · Điện nước và hóa đơn | Chốt chỉ số, tính phí và lập hóa đơn theo kỳ. Chạy lại không lập trùng. |
@@ -45,3 +53,4 @@ Next.js gọi API NestJS. Dự kiến dùng một backend phân module và Postg
 | 09 · Báo cáo | Báo cáo kỳ, nhà và xuất file đối chiếu được với chứng từ. |
 | 10 · Vận hành | Theo dõi sự cố, đăng phòng và nhận lịch hẹn. |
 | 11 · Tích hợp | Thử đối soát và nhắc nợ bằng môi trường thử trước khi dùng dịch vụ thật. |
+

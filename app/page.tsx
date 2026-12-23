@@ -14,41 +14,20 @@ import {
   ChevronRight,
   CheckCircle2,
 } from "lucide-react";
+import { Account, request } from "./account";
 type Room = {
+  id?: string;
+  version?: number;
   code: string;
   floor: number;
   name: string;
   rent: number;
   paid: number;
 };
-const initial = [
-  "Minh Anh",
-  "Quốc Bảo",
-  "",
-  "Hà My",
-  "Ngọc Mai",
-  "Văn Nam",
-  "Thùy Linh",
-  "",
-  "Hoàng Sơn",
-  "Khánh Vy",
-  "Đức Huy",
-  "",
-].map((name, i) => {
-  const rent = (30 + (i % 4) * 2) * 100000;
-  return {
-    name,
-    rent,
-    code: String(101 + Math.floor(i / 4) * 100 + (i % 4)),
-    floor: 1 + Math.floor(i / 4),
-    paid: name && i % 3 ? rent : 0,
-  };
-});
 const money = (v: number) => v.toLocaleString("vi-VN") + " đ";
 const balance = (r: Room) => (r.name ? r.rent - r.paid : 0);
 const status = (r: Room) =>
   !r.name ? "Trống" : balance(r) ? "Còn nợ" : "Đã thu";
-const key = "haopak-demo-v1";
 const pages = [
   { id: "tong-quan", title: "Tổng quan", icon: LayoutDashboard },
   { id: "phong", title: "Phòng thuê", icon: Building2 },
@@ -56,15 +35,39 @@ const pages = [
   { id: "cong-no", title: "Công nợ", icon: Wallet },
 ];
 export default function Page() {
-  const [rooms, set] = useState(initial),
+  const [rooms, set] = useState<Room[]>([]),
     [filter, pick] = useState("Tất cả"),
     [query, search] = useState(""),
     [current, open] = useState<Room | null>(null),
     [error, warn] = useState("");
+
+  const [profile, identify] = useState<{ email: string; house: string } | null>(
+    null,
+  );
+  const [loading, load] = useState(true),
+    [busy, wait] = useState(false),
+    [notice, notify] = useState("");
+  function apply(
+    result: { email: string; house: string; rooms: Room[] } | null,
+  ) {
+    identify(result);
+    set(result?.rooms ?? []);
+    modal(null);
+    pick("Tất cả");
+    search("");
+    notify("");
+  }
+  async function refresh() {
+    try {
+      apply(await request("rooms"));
+    } catch {
+      notify("Không kết nối được API. Hãy kiểm tra máy chủ local.");
+    } finally {
+      load(false);
+    }
+  }
   useEffect(() => {
-    const s =
-      localStorage.getItem(key) ?? localStorage.getItem("nha-minh-demo-v1");
-    if (s) set(JSON.parse(s));
+    void refresh();
   }, []);
   const shown = rooms.filter(
     (r) =>
@@ -152,6 +155,8 @@ export default function Page() {
       </div>
     );
   }
+  if (loading) return <div className="auth">Đang tải HaoPak…</div>;
+  if (!profile) return <Account onLogin={refresh} message={notice} />;
   return (
     <>
       <header>
@@ -171,14 +176,31 @@ export default function Page() {
               </a>
             ))}
           </div>
-          <span>Bản thử · Dữ liệu mẫu</span>
+          <span>HaoPak · Local 0.4</span>
         </nav>
       </header>
       <main>
+        <section className="owner">
+          <small>{profile.email}</small>
+          <button
+            disabled={busy}
+            onClick={async () => {
+              try {
+                await request("logout", {});
+                apply(null);
+              } catch {
+                notify("Chưa đăng xuất được, vui lòng thử lại.");
+              }
+            }}
+          >
+            Đăng xuất
+          </button>
+        </section>
+        {notice && <p role="alert">{notice}</p>}
         <section className="top">
           <b>
             <Building2 size={18} />
-            Nhà An Bình
+            {profile.house}
           </b>
           <small>
             <CalendarDays size={16} />
@@ -332,7 +354,7 @@ export default function Page() {
           aria-label="Thông tin phòng"
         >
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
               const data = new FormData(e.currentTarget);
               const r = { ...current };
@@ -351,14 +373,38 @@ export default function Page() {
                 r.name = String(data.get("name")).trim();
                 if (!r.name) return warn("Cần nhập tên khách.");
               } else r.paid += Number(data.get("amount"));
-              const updated = editing
-                ? rooms.map((x) => (x.code === r.code ? r : x))
-                : [...rooms, r];
-              localStorage.setItem(key, JSON.stringify(updated));
-              set(updated);
-              pick("Tất cả");
-              search("");
-              modal(null);
+              if (busy) return;
+              wait(true);
+              try {
+                const command = !editing
+                  ? {
+                      type: "create",
+                      code: r.code,
+                      rent: r.rent,
+                      floor: r.floor,
+                    }
+                  : !current.name
+                    ? {
+                        type: "occupy",
+                        id: r.id,
+                        version: r.version,
+                        name: r.name,
+                      }
+                    : {
+                        type: "collect",
+                        id: r.id,
+                        version: r.version,
+                        amount: r.paid - current.paid,
+                      };
+                const response = await request("rooms", command);
+                apply(response);
+                if (!response)
+                  notify("Phiên đã hết hạn. Vui lòng đăng nhập lại.");
+              } catch (err) {
+                warn((err as Error).message);
+              } finally {
+                wait(false);
+              }
             }}
           >
             <section>

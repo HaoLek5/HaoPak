@@ -1,34 +1,36 @@
-# HaoPak
+# HaoPak · 0.4.0
 
-Ứng dụng quản lý nhà cho thuê dành cho chủ trọ. Chặng 03 là bản thử giao diện một nhà, một kỳ tháng 12/2026, có dữ liệu mẫu. Chưa triển khai máy chủ nghiệp vụ, đăng nhập hay thanh toán thật. Chỉ dùng dữ liệu giả.
+Quản lý nhà cho thuê cho chủ trọ. Chặng 04 chạy trên máy cá nhân, một nhà mỗi tài khoản, kỳ thử tháng 12/2026. Dùng dữ liệu giả và mật khẩu riêng cho bản thử. Chưa hỗ trợ triển khai công khai, quên mật khẩu hoặc thanh toán thật.
 
-## Chạy local
+## Khởi động trên Windows
 
-Dùng Node.js 22.23.4 và npm 10 hoặc môi trường tương thích. Từ thư mục chứa package.json chạy lần lượt
+Cần Node.js 22.23.4, npm và PostgreSQL 16 có bộ công cụ dòng lệnh. Mở PowerShell tại thư mục chứa package.json. Mặc định dùng C:/Program Files/PostgreSQL/16/bin. Nếu cài nơi khác, đặt biến môi trường PG_BIN trỏ tới thư mục bin. Dùng terminal riêng của dự án, không đặt DATABASE_URL trỏ tới cơ sở dữ liệu khác.
 
-```sh
-npm ci
-npm run dev
+```powershell
+npm.cmd ci
+npm.cmd run setup
+npm.cmd run dev
 ```
 
-Mở [HaoPak](http://127.0.0.1:3100/#phong). Dùng Ctrl+C để dừng. Trên Windows có thể dùng npm.cmd nếu PowerShell chặn npm.ps1. Không cần biến môi trường hoặc database cho chặng 03.
+Setup tạo cụm PostgreSQL riêng ở .local-pg, sinh mật khẩu ngẫu nhiên trong .env, khởi động database trên 127.0.0.1:55432, tạo Prisma Client và áp dụng migration. Thư mục này và .env được loại khỏi Git. Giữ cả hai khi sao lưu. Lần sau chỉ cần chạy node scripts/postgres.mjs rồi npm.cmd run dev. Khi chạy lại setup, dừng API trước để Prisma cập nhật thư viện trên Windows.
 
-## Thử trong 2 phút
+Mở [HaoPak](http://127.0.0.1:3100/#phong). Web chuyển /api sang NestJS ở 127.0.0.1:4100. Giữ nguyên địa chỉ IP và cổng để khớp kiểm tra Origin. Dừng web và API bằng Ctrl+C ở terminal chạy dev. Dừng riêng database bằng node scripts/postgres.mjs stop. Khi sửa API hãy khởi động lại dev.
 
-1. Dùng cửa sổ riêng tư mới để có 12 phòng mẫu, 9 đang thuê và 3 trống. Kiểm tra Tổng quan hiển thị lấp đầy 75%.
-2. Trong Phòng thuê chọn Thêm phòng. Thử mã 101 đã tồn tại, sau đó lưu 104A tầng 1 với giá 3.000.000 đ.
-3. Mở 104A, nhập tên khách giả và nhận phòng. Tìm khách trong Khách thuê rồi thu 1.000.000 đ.
-4. Mở Công nợ, tải lại trang. Phòng còn nợ 2.000.000 đ. Thu nốt và xác nhận phòng biến mất khỏi danh sách nợ nhưng vẫn có khách.
-5. Thu nhỏ cửa sổ để kiểm tra thanh điều hướng dưới. Kiểm tra nút Quay lại của trình duyệt.
+## Nghiệm thu
 
-Dữ liệu chỉ lưu trong localStorage trên cùng trình duyệt và địa chỉ. Bản thử đọc khóa haopak-demo-v1 và dùng nha-minh-demo-v1 nếu chưa có khóa mới. Đóng tất cả cửa sổ riêng tư để bỏ dữ liệu thử trong phiên đó. Không dùng nhiều tab để ghi đồng thời.
+1. Chọn **Lần đầu sử dụng? Tạo tài khoản**. Dùng email thử, mật khẩu 8–128 ký tự và giữ tùy chọn 12 phòng mẫu. Không có email gửi ra ngoài.
+2. Kiểm tra Tổng quan có 9/12 phòng đã thuê. Thử thêm mã 101 trùng, sau đó tạo 104A giá 3.000.000 đ. Nhận khách và thu 1.000.000 đ.
+3. Đăng xuất và đăng nhập lại. Kiểm tra Công nợ còn 2.000.000 đ cho 104A. Thu đủ rồi kiểm tra phòng còn khách và không còn nợ.
+4. Tạo tài khoản thứ hai, bỏ chọn phòng mẫu. Danh sách phải trống và có thể tạo 104A độc lập.
 
-## Đọc mã và kiểm tra
+Dữ liệu LocalStorage 0.3 vẫn ở trình duyệt cũ, không tự chuyển vào PostgreSQL. Đóng cửa sổ riêng tư không xóa dữ liệu trên máy chủ.
 
-- [Nghiệp vụ và thiết kế dữ liệu](DESIGN.md) giải thích phạm vi, công thức, kiến trúc và lộ trình. [schema.dbml](schema.dbml) mô tả mô hình đích, có thể xem bằng công cụ hỗ trợ DBML.
-- app/layout.tsx khai báo ngôn ngữ và tiêu đề. app/page.tsx quản lý trạng thái, điều hướng bằng URL hash và form. app/style.css chứa bố cục responsive. tests/rooms.spec.ts kiểm thử luồng chính. AGENTS.md là chỉ dẫn Next.js sinh cho công cụ hỗ trợ lập trình.
-- `npm test` kiểm tra TypeScript. `npm run build` biên dịch bản production cục bộ. Chạy `npm run e2e` ở terminal thứ hai khi dev server đang mở. Playwright mặc định dùng Edge đã cài, với kích thước 1366×900 và 375×812. Có thể đặt HAOPAK_BROWSER=chrome nếu đã cài Chrome.
+## Mã nguồn và kiểm thử
 
+- app/ chứa Next.js, trang chính và form tài khoản. api/main.ts xử lý xác thực và phòng. api/seed.ts tạo dữ liệu khi đăng ký. prisma/ chứa schema thực tế và migration. [DESIGN.md](DESIGN.md) trình bày nghiệp vụ và [schema.dbml](schema.dbml) là mô hình đích.
+- npm test kiểm tra kiểu web và API. npm run build biên dịch Next.js. Khi dev đang chạy, dùng terminal thứ hai chạy npm run e2e với Edge hoặc đặt HAOPAK_BROWSER=chrome. Các test tạo tài khoản ngẫu nhiên @example.test lưu lại trong database local, không dùng dữ liệu thật.
+- AGENTS.md chứa hướng dẫn công cụ do Next.js tạo.
 ## Quy trình nghiệm thu
 
 Mỗi chặng cập nhật tài liệu và kiểm thử cùng mã nguồn. Chủ sản phẩm xem bản local, nêu chỉnh sửa hoặc xác nhận chặng đạt. Chỉ sau xác nhận mới đẩy chặng tương ứng lên [HaoLek5/HaoPak](https://github.com/HaoLek5/HaoPak). Trước khi đẩy, kiểm tra lịch sử remote và nội dung thay đổi, giữ nguyên công việc có sẵn. Không đưa bí mật, dữ liệu khách, file build hay thư mục phụ thuộc vào Git.
+
