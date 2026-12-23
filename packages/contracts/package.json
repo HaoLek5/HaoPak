@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "version": "0.4.1",
+  "name": "@haopak/contracts",
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts"
+}

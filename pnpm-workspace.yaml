@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+nodeLinker: hoisted
+allowBuilds:
+  "@prisma/engines": true
+  "@prisma/client": false
+  prisma: true
+  sharp: true
+  "@nestjs/core": false
+minimumReleaseAgeExclude:
+  - "@nestjs/common@11.2.15"
+  - "@nestjs/core@11.2.15"
+  - "@nestjs/platform-express@11.2.15"
+  - lucide-react@1.96.0

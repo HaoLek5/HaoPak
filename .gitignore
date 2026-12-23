@@ -10,3 +10,7 @@ playwright-report/
 
 .local-pg/
 .api-build/
+
+dist/
+.turbo/
+.pnpm-store/

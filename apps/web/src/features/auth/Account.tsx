@@ -1,33 +1,11 @@
 "use client";
 import { useState } from "react";
 import { House } from "lucide-react";
-export async function request(path: string, body?: object) {
-  const res = await fetch(
-    "/api/" + path,
-    body
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : { cache: "no-store" },
-  );
-  if (!res.ok) {
-    if (res.status === 401 && path === "rooms") return null;
-    const info = await res.json().catch(() => null);
-    throw Error(info?.message || "Không kết nối được máy chủ. Hãy thử lại.");
-  }
-  return res.json();
-}
-export function Account({
-  onLogin,
-  message,
-}: {
-  onLogin: () => Promise<void>;
-  message: string;
-}) {
-  const [register, toggle] = useState(false),
-    [error, warn] = useState(""),
+import { request } from "@/lib/http";
+import { useRouter } from "next/navigation";
+export function Account({ register }: { register: boolean }) {
+  const router = useRouter();
+  const [error, warn] = useState(""),
     [busy, wait] = useState(false);
   return (
     <div className="auth">
@@ -43,7 +21,7 @@ export function Account({
               password: f.get("password"),
               sample: f.has("sample"),
             });
-            await onLogin();
+            router.replace("/rooms");
           } catch (err) {
             warn((err as Error).message);
           } finally {
@@ -84,7 +62,7 @@ export function Account({
             12 phòng mẫu
           </label>
         )}
-        {(error || message) && <p role="alert">{error || message}</p>}
+        {error && <p role="alert">{error}</p>}
         <button disabled={busy} className="primary">
           {register ? "Tạo tài khoản" : "Đăng nhập"}
         </button>
@@ -92,7 +70,7 @@ export function Account({
           disabled={busy}
           type="button"
           onClick={() => {
-            toggle(!register);
+            router.push(register ? "/login" : "/register");
             warn("");
           }}
         >

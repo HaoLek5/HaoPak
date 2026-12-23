@@ -1,17 +1,7 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# HaoPak · Hướng dẫn phát triển
 
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+- Đọc README.md và docs trước khi sửa. Xem hướng dẫn Next.js đi kèm bản đã cài tại node_modules/next/dist/docs trước khi thay đổi web.
+- Dùng pnpm từ gốc. Giữ app route gọn, tách giao diện và thao tác dữ liệu theo feature. Đặt schema trao đổi trong packages/contracts, tránh nhập package database vào web.
+- Controller kiểm tra đầu vào và phiên. Service xử lý nghiệp vụ. Truy vấn phòng luôn giới hạn workspace từ phiên. Kiểm tra version khi ghi. Mọi số tiền tính bằng đồng nguyên.
+- Bổ sung test cho thay đổi, chạy pnpm test, pnpm build và pnpm e2e. Cập nhật tài liệu hiện có khi thay đổi cách chạy, kiến trúc hoặc quy tắc. Tránh tạo tài liệu trùng.
+- Không sửa migration đã áp dụng. Không đưa bí mật hoặc dữ liệu thật vào mã nguồn. Chỉ push chặng đã được chủ dự án xác nhận.

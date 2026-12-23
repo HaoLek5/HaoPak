@@ -15,6 +15,9 @@ test("Nhận khách, ghi thu và đối chiếu công nợ", async ({ page }) =>
   const email = crypto.randomUUID() + "@example.test";
   const password = crypto.randomUUID();
   await page.getByText("Lần đầu sử dụng? Tạo tài khoản").click();
+  await expect(
+    page.getByRole("heading", { name: "Tạo tài khoản" }),
+  ).toBeVisible();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Mật khẩu").fill(password);
   await button("Tạo tài khoản").click();
@@ -38,6 +41,8 @@ test("Nhận khách, ghi thu và đối chiếu công nợ", async ({ page }) =>
   await button("Ghi nhận thanh toán").click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await go("Công nợ");
+  await page.goto("/#cong-no");
+  await expect(page).toHaveURL(/\/debts$/);
   await page.reload();
   const row = page.locator(".rows button").filter({ hasText: "104A" });
   await expect(row).toContainText("2.000.000");

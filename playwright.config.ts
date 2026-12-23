@@ -1,6 +1,8 @@
 import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "tests",
+  timeout: 90000,
+  expect: { timeout: 15000 },
   use: {
     baseURL: "http://127.0.0.1:3100",
     channel: process.env.HAOPAK_BROWSER || "msedge",

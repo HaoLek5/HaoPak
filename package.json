@@ -1,38 +1,23 @@
 {
+  "private": true,
+  "version": "0.4.1",
   "name": "haopak",
-  "version": "0.4.0",
-  "description": "HaoPak - Quản lý nhà cho thuê",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
-    "test": "tsc --noEmit && tsc -p api --noEmit",
-    "dev": "concurrently -k npm:api npm:web",
-    "build": "next build --webpack",
-    "e2e": "playwright test",
-    "web": "next dev --webpack -H 127.0.0.1 -p 3100",
-    "api": "tsc -p api && node --env-file=.env .api-build/main.js",
-    "setup": "node scripts/postgres.mjs && prisma generate && prisma migrate deploy"
-  },
-  "keywords": [],
-  "dependencies": {
-    "@nestjs/common": "^11.2.15",
-    "@nestjs/core": "^11.2.15",
-    "@nestjs/platform-express": "^11.2.15",
-    "@prisma/client": "^6.19.3",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "concurrently": "^10.1.0",
-    "lucide-react": "^1.96.0",
-    "next": "^16.5.3",
-    "prisma": "^6.19.3",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2",
-    "typescript": "^7.1.2",
-    "zod": "^4.6.7"
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run check",
+    "e2e": "playwright test --workers=2",
+    "setup": "node scripts/postgres.mjs && pnpm db:generate && pnpm db:deploy",
+    "db:generate": "prisma generate --schema packages/database/prisma/schema.prisma",
+    "db:deploy": "prisma migrate deploy --schema packages/database/prisma/schema.prisma"
   },
   "devDependencies": {
+    "turbo": "^2.6.0",
+    "prisma": "^6.19.3",
+    "prettier": "^3.10.3",
     "@playwright/test": "^1.66.1",
-    "prettier": "^3.10.3"
-  },
-  "private": true
+    "typescript": "^7.1.2",
+    "@types/node": "^26.6.12"
+  }
 }

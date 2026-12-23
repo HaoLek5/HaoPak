@@ -1,13 +1,5 @@
 # HaoPak · Nghiệp vụ và dữ liệu
 
-## Nền tảng chặng 04
-
-Next.js chuyển tiếp /api đến NestJS. POST /register tạo user và workspace trong một lần ghi, tùy chọn seed 12 phòng. POST /login kiểm tra mật khẩu scrypt với salt riêng. Cookie HttpOnly SameSite=Strict chứa mã phiên ngẫu nhiên. Database giữ bản băm mã phiên và hạn 24 giờ. POST /logout thu hồi phiên hiện tại. Mọi thao tác ghi yêu cầu JSON và đúng Origin local.
-
-GET /rooms lấy workspace từ phiên. POST /rooms nhận create, occupy hoặc collect. Máy chủ tự xác định workspace. Mã phòng chuẩn hóa theo workspace. Cập nhật kiểm tra id, workspace và version trong cùng câu lệnh ghi để chặn thu trùng từ bản cũ. Nếu gặp 409 do dữ liệu đã thay đổi, tải lại trang rồi đối chiếu trước khi thu tiếp.
-
-Bốn bảng đang chạy là users, workspaces, sessions, demo_rooms. Xem prisma/schema.prisma và migration 0001_foundation. demo_rooms giữ dữ liệu một kỳ để dùng lại giao diện chặng 03. Khi sang chặng 05–08 cần tách phòng, đợt thuê, hóa đơn và phiếu thu, bảo toàn dữ liệu đang có. Chưa có sổ giao dịch chi tiết.
-
 ## Quy tắc giao diện
 
 Chủ trọ là người vận hành. Chưa có nhân viên, hoa hồng hoặc gói cước trong phạm vi sản phẩm. Bốn màn hình đọc cùng danh sách Room gồm code, floor, name, rent, paid. Đây là mô hình tạm của bản mẫu. Giá và số đã thu tính bằng đồng nguyên.
@@ -45,7 +37,8 @@ Next.js gọi API NestJS. Hiện dùng một API và PostgreSQL qua Prisma. Tác
 
 | Chặng | Kết quả cần kiểm tra |
 |---|---|
-| 04 · Chờ duyệt | NestJS, PostgreSQL, Prisma, migration, seed giả lập và đăng nhập local. Hai chủ không xem được dữ liệu của nhau. |
+| 04 · Đã duyệt | NestJS, PostgreSQL, Prisma, migration, seed giả lập và đăng nhập local. Hai chủ không xem được dữ liệu của nhau. |
+| 04.1 · Chờ duyệt | Chuẩn hóa workspace, tách module và giữ dữ liệu, hành vi và liên kết cũ. |
 | 05 · Nhà và dịch vụ | Tạo nhiều nhà, tầng, phòng và biểu giá. Cùng mã phòng dùng được ở hai nhà khác nhau. |
 | 06 · Khách và hợp đồng | Nhận, chuyển, trả phòng, quản lý cọc. Không mất lịch sử khi đổi phòng. |
 | 07 · Điện nước và hóa đơn | Chốt chỉ số, tính phí và lập hóa đơn theo kỳ. Chạy lại không lập trùng. |

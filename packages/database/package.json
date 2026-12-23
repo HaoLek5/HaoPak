@@ -1,0 +1,14 @@
+{
+  "private": true,
+  "version": "0.4.1",
+  "name": "@haopak/database",
+  "dependencies": {
+    "@prisma/client": "^6.19.3"
+  },
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts"
+}

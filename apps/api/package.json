@@ -1,0 +1,20 @@
+{
+  "private": true,
+  "version": "0.4.1",
+  "name": "@haopak/api",
+  "dependencies": {
+    "@nestjs/common": "^11.2.15",
+    "@nestjs/core": "^11.2.15",
+    "@nestjs/platform-express": "^11.2.15",
+    "rxjs": "^7.8.2",
+    "reflect-metadata": "^0.2.2",
+    "zod": "^4.6.7",
+    "@haopak/database": "workspace:*",
+    "@haopak/contracts": "workspace:*"
+  },
+  "scripts": {
+    "dev": "tsc && node --env-file=../../.env dist/main.js",
+    "build": "tsc",
+    "check": "tsc && node --test tests/rooms.test.cjs"
+  }
+}
